@@ -15,6 +15,21 @@ This repository documents the installation, configuration, rule development, att
 
 The project is intended for cybersecurity beginners, students, and aspiring SOC analysts.
 
+## Verified offline ICMP test
+
+On 29 December 2026, I validated the Snort 3 configuration and [local ICMP rule](rules/lab.rules) in a Kali Linux VM. I then replayed the [synthetic capture](pcap/snort-lab.pcap), which contains one IPv4 echo request and one echo reply.
+
+From the repository root, set `CONF` to your installed Snort 3 configuration path and run:
+
+```bash
+CONF=/path/to/snort.lua
+snort -T -c "$CONF" -R rules/lab.rules
+snort -q -c "$CONF" -R rules/lab.rules -r pcap/snort-lab.pcap -A alert_fast
+```
+
+**Observed:** configuration and rule validation reported zero warnings. Snort analyzed 2 packets and produced 1 alert: `[1:1000001:1] LAB IPv4 echo request` (`192.0.2.10` to `192.0.2.20`). The rule matches ICMP type 8 (echo request), not the echo reply. This offline run verifies the rule match, not live capture, inline blocking, or a completed Ubuntu deployment. Load the lab rule separately from other rules that reuse SID `1000001`.
+
+
 ## 🎯 Project Objectives
 
 - Understand the fundamentals of Network Intrusion Detection Systems.
